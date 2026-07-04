@@ -31,3 +31,12 @@ Step 3: Related evidence files, added topic vocabulary (markdown/linting/cli/pyt
 
 - /home/manuel/code/wesen/2026-07-04--mdlint-fable/ttmp/2026/07/04/MDLC-001--implement-mdlinkcheck-markdown-internal-link-checker/reference/01-investigation-diary.md — Delivery transcript in Step 3
 
+
+## 2026-07-04
+
+Step 4: Implemented mdlinkcheck per design guide — six modules + 45 unit tests; held-out acceptance suite 26/26 green on first run; README written; smoke test on ttmp/ found 2 true-positive broken template links (commit 81aaaaf)
+
+### Related Files
+
+- /home/manuel/code/wesen/2026-07-04--mdlint-fable/mdlinkcheck/cli.py — Entry point of the new implementation
+

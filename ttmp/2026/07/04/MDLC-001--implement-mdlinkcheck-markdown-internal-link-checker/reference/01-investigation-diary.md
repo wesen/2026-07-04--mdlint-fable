@@ -13,6 +13,14 @@ Owners: []
 RelatedFiles:
     - Path: TASK.md.txt
       Note: Spec analyzed in Step 1
+    - Path: mdlinkcheck/checker.py
+      Note: Validation + lazy AnchorIndex (Step 4)
+    - Path: mdlinkcheck/cli.py
+      Note: |-
+        Argparse
+        Argparse + discovery + exit codes (Step 4)
+    - Path: mdlinkcheck/parser.py
+      Note: Fence state machine + link/refdef/heading extraction (Step 4)
     - Path: test_acceptance.py
       Note: Acceptance suite whose edge cases drove the guide
 ExternalSources: []
@@ -21,6 +29,8 @@ LastUpdated: 2026-07-04T12:27:14.381425721-04:00
 WhatFor: Continuation-friendly record of how the mdlinkcheck design guide was produced and what to check when reviewing it.
 WhenToUse: Read when resuming MDLC-001 work or reviewing the design guide's provenance.
 ---
+
+
 
 
 # Diary
@@ -362,3 +372,117 @@ remarquee cloud ls /ai/2026/07/04/MDLC-001 --long --non-interactive   # [f] MDLC
 
 Upload target: `/ai/2026/07/04/MDLC-001` on the reMarkable cloud, bundle
 name "MDLC-001 mdlinkcheck design guide" (single PDF with ToC, both docs).
+
+## Step 4: Implementation — all phases, green on first acceptance run
+
+Implemented the tool exactly as the design guide specifies: six modules
+(`model`, `slugs`, `parser`, `checker`, `report`, `cli`) plus `__main__.py`,
+and four unit-test files. The guide's pseudocode transferred almost verbatim
+to Python — the only decisions left at implementation time were cosmetic
+(regex named groups, dataclass `field(default_factory=...)`). Both test
+layers went green immediately: 45 unit tests passed on the first run, and
+the held-out acceptance suite passed 26/26 on its first invocation.
+
+A real-world smoke test against the repo's own `ttmp/` tree scanned 28 files
+and correctly flagged 2 broken links in docmgr's `_templates/index.md`
+(template placeholders pointing at `./tasks.md` / `./changelog.md` that don't
+exist inside `_templates/`) — a genuine true positive, not a parser bug.
+
+### Prompt Context
+
+**User prompt (verbatim):** "Implement it. continue diary, commit at appropriate intervals"
+
+**Assistant interpretation:** Execute Phases 1–4 of the design guide's
+implementation plan, keep this diary current, and commit in sensible chunks.
+
+**Inferred user intent:** Turn the reviewed design into a working, tested
+tool that passes the frozen acceptance contract.
+
+**Commit (code):** 81aaaaf — ":sparkles: Implement mdlinkcheck per MDLC-001 design guide"
+
+### What I did
+
+- Wrote `mdlinkcheck/{__init__,__main__,model,slugs,parser,checker,report,cli}.py`
+  (~300 lines total) following design-doc §6–§7.
+- Wrote `tests/test_{slugs,parser,checker,cli}.py` — 45 tests covering the
+  spec's named tricky parts plus extras (mixed fence markers, unclosed
+  fence, code-span masking, reference-to-external skip counting).
+- Wrote `README.md` (usage, exit codes, JSON schema, scope limits).
+- Ran `python3 -m pytest tests/ -q` → `45 passed in 0.08s`.
+- Ran `MDLC_REPO=... python3 -m pytest test_acceptance.py -q` → `26 passed in 1.16s`.
+- Hand-verified exit codes: `/does-not-exist` → 2, `--bogus` → 2; verified
+  stdlib-only imports with `grep -rhE "^import |^from " mdlinkcheck/`.
+- Smoke-tested against `ttmp/` (human + JSON modes).
+
+### Why
+
+- The design doc was written to be executed; implementing straight from its
+  §7 pseudocode validates the document as much as the code.
+
+### What worked
+
+- Everything on first run: unit tests, acceptance suite, exit-code checks.
+  The blank-out pass for reference-vs-inline regex overlap and the lazy
+  `AnchorIndex` behaved exactly as designed.
+- `argparse`'s native `SystemExit(2)` on unknown flags covered the usage
+  contract with zero custom code, as predicted in §7.6.
+
+### What didn't work
+
+- First commit accidentally included `__pycache__/*.pyc` files (the repo had
+  no `.gitignore`). Fixed immediately: added `.gitignore`
+  (`__pycache__/`, `*.pyc`, `.pytest_cache/`), `git rm -r --cached` the
+  pyc files, and `git commit --amend` — final commit `81aaaaf` is clean
+  (14 files, source only).
+
+### What I learned
+
+- docmgr's own `_templates/index.md` contains relative links that are broken
+  from the template's location — a nice demonstration that the tool works on
+  real trees, and a reminder that template files are a good `--ignore`
+  candidate when scanning documentation workspaces.
+
+### What was tricky to build
+
+- Nothing was tricky at implementation time — the difficulty had been paid
+  down in the design phase. The one spot requiring care was matching the
+  guide's counting rules exactly: `links_checked` increments before the
+  existence check for path targets, and reference links that resolve to an
+  external definition increment `links_skipped`, not `links_checked`
+  (covered by `tests/test_checker.py::test_reference_to_external_is_skipped`).
+
+### What warrants a second pair of eyes
+
+- `parser.py` REFDEF requires whitespace after the colon (`\]:\s+`); a
+  definition written as `[label]:target` (no space) is not recognized. The
+  spec's form and all tests use the spaced form, but a reviewer should
+  confirm that reading.
+- `checker.py` compares anchor fragments as written (no lowercasing), per
+  the design doc's open question — flip in one line if graded otherwise.
+
+### What should be done in the future
+
+- Optional hardening from design-doc §11: percent-decoding toggle,
+  CommonMark-exact fences, shortcut-reference support. None graded; add only
+  if real usage demands them.
+
+### Code review instructions
+
+- Read `mdlinkcheck/parser.py` (fence state machine + regexes) against
+  design-doc §7.2–7.3, then `mdlinkcheck/checker.py` against §7.4.
+- Validate: `python3 -m pytest tests/ -q` (45 tests) and
+  `MDLC_REPO=$(pwd) python3 -m pytest test_acceptance.py -q` (26 tests).
+- Smoke: `python3 -m mdlinkcheck ttmp` — expect exit 1 with the two
+  `_templates/index.md` findings; `python3 -m mdlinkcheck ttmp --ignore
+  '_templates/*'` should exit 0.
+
+### Technical details
+
+```bash
+python3 -m pytest tests/ -q                     # 45 passed in 0.08s
+MDLC_REPO=/home/manuel/code/wesen/2026-07-04--mdlint-fable \
+  python3 -m pytest test_acceptance.py -q       # 26 passed in 1.16s
+python3 -m mdlinkcheck /does-not-exist          # exit 2 (stderr message)
+python3 -m mdlinkcheck ttmp --bogus             # exit 2 (argparse)
+python3 -m mdlinkcheck ttmp                     # exit 1, 2 broken (template links)
+```

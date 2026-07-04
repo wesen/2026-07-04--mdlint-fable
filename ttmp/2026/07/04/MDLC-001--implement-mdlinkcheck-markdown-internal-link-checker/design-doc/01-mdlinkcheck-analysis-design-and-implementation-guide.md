@@ -11,8 +11,16 @@ DocType: design-doc
 Intent: long-term
 Owners: []
 RelatedFiles:
+    - Path: README.md
+      Note: Usage docs required by spec
     - Path: TASK.md.txt
       Note: Frozen specification the design implements
+    - Path: mdlinkcheck/checker.py
+      Note: Implements design §7.4
+    - Path: mdlinkcheck/cli.py
+      Note: Implements design §7.5-7.6
+    - Path: mdlinkcheck/parser.py
+      Note: Implements design §7.2-7.3
     - Path: test_acceptance.py
       Note: Held-out acceptance suite; every design decision is traced to its assertions
 ExternalSources: []
@@ -21,6 +29,7 @@ LastUpdated: 2026-07-04T12:27:14.324813918-04:00
 WhatFor: Onboarding an engineer to implement mdlinkcheck from scratch with full understanding of the frozen contract and its edge cases.
 WhenToUse: Read before writing any code for MDLC-001; consult section 7 (pseudocode) and section 9 (phases) while implementing.
 ---
+
 
 
 # mdlinkcheck — analysis, design, and implementation guide
