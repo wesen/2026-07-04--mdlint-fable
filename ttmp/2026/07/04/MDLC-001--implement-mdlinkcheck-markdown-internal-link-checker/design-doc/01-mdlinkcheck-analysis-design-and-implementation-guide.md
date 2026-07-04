@@ -10,13 +10,18 @@ Topics:
 DocType: design-doc
 Intent: long-term
 Owners: []
-RelatedFiles: []
+RelatedFiles:
+    - Path: TASK.md.txt
+      Note: Frozen specification the design implements
+    - Path: test_acceptance.py
+      Note: Held-out acceptance suite; every design decision is traced to its assertions
 ExternalSources: []
-Summary: "Intern-oriented analysis, design, and step-by-step implementation guide for mdlinkcheck, a stdlib-only Python CLI that validates internal links in Markdown trees against a frozen contract (exit codes, JSON schema, slug algorithm)."
+Summary: Intern-oriented analysis, design, and step-by-step implementation guide for mdlinkcheck, a stdlib-only Python CLI that validates internal links in Markdown trees against a frozen contract (exit codes, JSON schema, slug algorithm).
 LastUpdated: 2026-07-04T12:27:14.324813918-04:00
-WhatFor: "Onboarding an engineer to implement mdlinkcheck from scratch with full understanding of the frozen contract and its edge cases."
-WhenToUse: "Read before writing any code for MDLC-001; consult section 7 (pseudocode) and section 9 (phases) while implementing."
+WhatFor: Onboarding an engineer to implement mdlinkcheck from scratch with full understanding of the frozen contract and its edge cases.
+WhenToUse: Read before writing any code for MDLC-001; consult section 7 (pseudocode) and section 9 (phases) while implementing.
 ---
+
 
 # mdlinkcheck — analysis, design, and implementation guide
 

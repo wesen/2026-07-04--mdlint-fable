@@ -10,13 +10,18 @@ Topics:
 DocType: reference
 Intent: long-term
 Owners: []
-RelatedFiles: []
+RelatedFiles:
+    - Path: TASK.md.txt
+      Note: Spec analyzed in Step 1
+    - Path: test_acceptance.py
+      Note: Acceptance suite whose edge cases drove the guide
 ExternalSources: []
-Summary: "Chronological diary of the MDLC-001 investigation: ticket setup, spec/acceptance-suite analysis, design-guide authoring, bookkeeping, and reMarkable delivery."
+Summary: 'Chronological diary of the MDLC-001 investigation: ticket setup, spec/acceptance-suite analysis, design-guide authoring, bookkeeping, and reMarkable delivery.'
 LastUpdated: 2026-07-04T12:27:14.381425721-04:00
-WhatFor: "Continuation-friendly record of how the mdlinkcheck design guide was produced and what to check when reviewing it."
-WhenToUse: "Read when resuming MDLC-001 work or reviewing the design guide's provenance."
+WhatFor: Continuation-friendly record of how the mdlinkcheck design guide was produced and what to check when reviewing it.
+WhenToUse: Read when resuming MDLC-001 work or reviewing the design guide's provenance.
 ---
+
 
 # Diary
 
@@ -286,11 +291,27 @@ completed; exact hashes for the doc commits are in the changelog.
 
 ### What worked
 
-- To be confirmed by the transcript below (filled in as commands ran).
+- `docmgr doctor` passed after adding the four topic slugs (`markdown`,
+  `linting`, `cli`, `python`) to the vocabulary — the initial run reported
+  one `unknown_topics` warning against `index.md`.
+- `remarquee status` → `remarquee: ok`; account
+  `wesen@ruinwesen.com sync_version=1.5`.
+- Dry-run bundle upload listed both docs and the pandoc→PDF plan; the real
+  upload succeeded first try:
+  `OK: uploaded MDLC-001 mdlinkcheck design guide.pdf -> /ai/2026/07/04/MDLC-001`.
+- `remarquee cloud ls /ai/2026/07/04/MDLC-001 --long --non-interactive`
+  shows `[f] MDLC-001 mdlinkcheck design guide`.
 
 ### What didn't work
 
-- Recorded inline in Technical details if any step needed a retry.
+- First doctor run: `[WARNING] unknown_topics — unknown topics: [cli linting
+  markdown python]` (the project vocabulary only knew `chat, backend,
+  websocket`). Fixed with four `docmgr vocab add --category topics` calls;
+  re-run reported `✅ All checks passed`.
+- The upload printed a harmless
+  `WARNING: ... apictx.go:259: remote tree has changed, refresh the file
+  tree` before the `OK:` line — the listing afterwards confirmed the file
+  landed, so no retry was needed.
 
 ### What I learned
 
@@ -319,6 +340,25 @@ completed; exact hashes for the doc commits are in the changelog.
 
 ### Technical details
 
+Command transcript:
+
+```bash
+docmgr doc relate --doc <design-doc> --file-note ".../TASK.md.txt:..." --file-note ".../test_acceptance.py:..."
+docmgr doc relate --doc <diary> --file-note ".../TASK.md.txt:..." --file-note ".../test_acceptance.py:..."
+docmgr changelog update --ticket MDLC-001 --entry "Step 1: ... (commit e934851)" ...
+docmgr changelog update --ticket MDLC-001 --entry "Step 2: ... (commit c7c2b10)" ...
+docmgr doctor --ticket MDLC-001 --stale-after 30      # warning: unknown topics
+docmgr vocab add --category topics --slug markdown --description "Markdown parsing, linting, and tooling"
+docmgr vocab add --category topics --slug linting  --description "Static checks and linters"
+docmgr vocab add --category topics --slug cli      --description "Command-line interfaces and tools"
+docmgr vocab add --category topics --slug python   --description "Python language and tooling"
+docmgr doctor --ticket MDLC-001 --stale-after 30      # ✅ All checks passed
+remarquee status                                       # remarquee: ok
+remarquee cloud account --non-interactive              # wesen@ruinwesen.com sync_version=1.5
+remarquee upload bundle --dry-run <design> <diary> --name "MDLC-001 mdlinkcheck design guide" --remote-dir "/ai/2026/07/04/MDLC-001" --toc-depth 2
+remarquee upload bundle <design> <diary> --name "MDLC-001 mdlinkcheck design guide" --remote-dir "/ai/2026/07/04/MDLC-001" --toc-depth 2
+remarquee cloud ls /ai/2026/07/04/MDLC-001 --long --non-interactive   # [f] MDLC-001 mdlinkcheck design guide
+```
+
 Upload target: `/ai/2026/07/04/MDLC-001` on the reMarkable cloud, bundle
-name "MDLC-001 mdlinkcheck design guide". Command transcript maintained in
-the changelog and the final session report.
+name "MDLC-001 mdlinkcheck design guide" (single PDF with ToC, both docs).
